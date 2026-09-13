@@ -1,0 +1,36 @@
+# Hard-data-conditioned EDM LDM for case0 (30-60 fractures).
+# Route B (CondEncoder + consistency) on the EDM framework; DPS layered at inference.
+# Same data + frozen VAE as the unconditional EDM (case0_ldm_edm.yml).
+channels: 1
+image_size: 128
+data_path: ./data/fractures_(30_to_60)_(128_128)_10000.npy
+vae_config: ./runs/case0_vae/VAE_config.yml
+vae_checkpoint: ./runs/case0_vae/UnetVAE.pt
+
+dim: 128
+dim_mults: [1, 2, 4]
+
+lr: 2.0e-4
+epochs: 1001
+batchsize: 32
+seed: 101
+save_every_epoch: 50
+
+# hard-data (same mechanism as the DDPM design)
+n_wells: 9
+lambda_cons: 0.1
+cond_hidden_dim: 32
+p_uncond: 0.1
+frac_ratio_dist: beta_25     # ~25% of wells forced onto fracture pixels
+
+# EDM
+sigma_data: null
+P_mean: -1.2
+P_std: 1.2
+sigma_min: 0.002
+sigma_max: 80.0
+rho: 7.0
+num_steps: 32
+ema_decay: 0.999
+grad_clip: 1.0
+warmup_steps: 500

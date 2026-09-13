@@ -1,0 +1,19 @@
+# Case 1: 150 fractures, short length (10-20px), all directions
+# Paper Section 3.1 - gas production comparison Case 1
+model_name: UnetVAE
+data_path: ./data/frac_d(150_to_151)_l(10_20)_a_(0_180)_n_10000.npy
+channels: 1
+latent_channels: 1
+image_size: 128
+dim: 32
+dim_mults: [1, 2, 4]
+flatten: false
+embedding: true
+output_activation: Sigmoid
+Downsample_type: Stride Convolution
+kld_weight: 1.0e-6
+lr: 1.0e-4
+epochs: 1001
+batchsize: 32
+seed: 13
+save_every_epoch: 100

@@ -1,0 +1,44 @@
+# Binary hard-data LDM for the binary-vs-TUDF comparison.
+# Identical to 3d_harddata_edm.yml (BCE consistency, 9 vertical wells, lambda_cons 0.1,
+# p_uncond 0.1) EXCEPT: data_path (aligned binary = TUDF>0.5, 5000 samples to match the
+# TUDF arm mean5k), frozen VAE (the new binary VAE 3d_vae_binfromtudf), and epochs (500,
+# matched to mean5k).  Representation is the ONLY variable vs the TUDF arm.
+#   python train_ldm_harddata_edm_3d.py --config configs/3d_harddata_binfromtudf.yml --device cuda:X --output_dir runs/3d_harddata_binfromtudf
+ndim: 3
+channels: 1
+image_size: 32
+data_path: ./data/3D_binary_gt50_5000.npy
+binarize_threshold: 0.2                 # data already 0/1; harmless re-binarize
+
+# frozen binary VAE trained on the aligned binary (TUDF>0.5, same fractures)
+vae_config: ./runs/3d_vae_binfromtudf/VAE_config.yml
+vae_checkpoint: ./runs/3d_vae_binfromtudf/UnetVAE.pt
+
+dim: 128
+dim_mults: [1, 2, 4, 8]
+
+lr: 2.0e-4
+epochs: 500                             # matched to TUDF arm mean5k (not 1001)
+batchsize: 32
+seed: 101
+save_every_epoch: 50
+
+# hard-data: vertical boreholes (same as binary pipeline)
+n_wells: 9
+well_beta: 1.0
+lambda_cons: 0.1
+loss_cons: bce                          # class-balanced BCE at well voxels
+cond_hidden_dim: 32
+p_uncond: 0.1
+
+# EDM (same proven-stable 3D recipe)
+sigma_data: null
+P_mean: -1.2
+P_std: 1.2
+sigma_min: 0.002
+sigma_max: 80.0
+rho: 7.0
+num_steps: 32
+ema_decay: 0.999
+grad_clip: 1.0
+warmup_steps: 500

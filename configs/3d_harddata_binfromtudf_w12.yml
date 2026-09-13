@@ -1,0 +1,50 @@
+# Binary hard-data LDM, 1-2 wells variant (paper hard-data demo).
+# IDENTICAL to configs/3d_harddata_binfromtudf.yml (same 5000 data, frozen VAE
+# 3d_vae_binfromtudf, 500 epochs, EDM+BCE recipe) EXCEPT the well setup:
+#   - n_wells drawn uniformly in [n_wells_min, n_wells_max] = [1,2] per batch
+#   - well_margin 4: wells forbidden within 4 voxels of any (H,W) edge (central 24x24)
+# VAE is NOT retrained (well-agnostic; verified train_vae.py has no well/mask/consistency).
+#   python train_ldm_harddata_edm_3d.py --config configs/3d_harddata_binfromtudf_w12.yml \
+#       --device cuda:0 --output_dir runs/3d_harddata_binfromtudf_w12
+# resume later:  ... --resume runs/3d_harddata_binfromtudf_w12 --epochs 800
+ndim: 3
+channels: 1
+image_size: 32
+data_path: ./data/3D_binary_gt50_5000.npy
+binarize_threshold: 0.2                 # data already 0/1; harmless re-binarize
+
+# frozen binary VAE (same as the 9-well binfromtudf run — reused, not retrained)
+vae_config: ./runs/3d_vae_binfromtudf/VAE_config.yml
+vae_checkpoint: ./runs/3d_vae_binfromtudf/UnetVAE.pt
+
+dim: 128
+dim_mults: [1, 2, 4, 8]
+
+lr: 2.0e-4
+epochs: 500                             # same as 9-well binfromtudf
+batchsize: 32
+seed: 101
+save_every_epoch: 50
+
+# hard-data: 1-2 vertical boreholes, kept away from the edges
+n_wells: 2                              # monitor/fallback well count
+n_wells_min: 1                          # per-batch random well count in [1,2]
+n_wells_max: 2
+well_margin: 4                          # central 24x24 footprint only
+well_beta: 1.0
+lambda_cons: 0.1
+loss_cons: bce                          # class-balanced BCE at well voxels
+cond_hidden_dim: 32
+p_uncond: 0.1
+
+# EDM (same proven-stable 3D recipe)
+sigma_data: null
+P_mean: -1.2
+P_std: 1.2
+sigma_min: 0.002
+sigma_max: 80.0
+rho: 7.0
+num_steps: 32
+ema_decay: 0.999
+grad_clip: 1.0
+warmup_steps: 500

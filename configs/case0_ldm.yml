@@ -1,0 +1,14 @@
+# DDPM baseline (Route A) for the (30-60) fracture dataset ("case0").
+# Mirrors case3_ldm.yml but on the 30-60 data + case3_vae, for an EDM-vs-DDPM
+# head-to-head against configs/case0_ldm_edm.yml.
+channels: 1
+data_path: ./data/fractures_(30_to_60)_(128_128)_10000.npy
+vae_config: ./runs/case0_vae/VAE_config.yml
+vae_checkpoint: ./runs/case0_vae/UnetVAE.pt
+lr: 1.0e-5
+epochs: 1001
+batchsize: 32
+seed: 101
+loss: l2
+rescale_z: false
+save_every_epoch: 100

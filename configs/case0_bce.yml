@@ -1,0 +1,19 @@
+# Case 0 — BCE consistency loss, lambda_cons=0.1 (GPU 0)
+channels: 1
+image_size: 128
+data_path: ./data/fractures_(30_to_60)_(128_128)_10000.npy
+vae_config: /home/jiaweish/diffusion_models_fracture_network/UnetVAE_16_16_30_60/VAE_config.yml
+vae_checkpoint: /home/jiaweish/diffusion_models_fracture_network/UnetVAE_16_16_30_60/UnetVAE.pt
+dim_mults: [1, 2, 4]
+lr: 1.0e-5
+epochs: 1001
+batchsize: 32
+seed: 101
+loss: l2
+save_every_epoch: 100
+n_wells: 9
+lambda_cons: 0.1
+loss_cons: bce
+cond_hidden_dim: 32
+p_uncond: 0.1
+frac_ratio_dist: beta_22

@@ -1,0 +1,26 @@
+# Conda environment for reproducing the paper's results.
+#   conda env create -f environment.yml     # creates env "fracture-ldm"
+#   conda activate fracture-ldm
+#
+# Pinned to the versions the pretrained checkpoints were produced/tested with
+# (PyTorch 1.13.1 / CUDA 11.6). On a CPU-only machine, replace `cudatoolkit=11.6`
+# with the CPU build of PyTorch.
+name: fracture-ldm
+channels:
+  - pytorch
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pytorch=1.13.1
+  - torchvision
+  - cudatoolkit=11.6
+  - numpy=1.23.5
+  - scipy=1.10.0
+  - scikit-image=0.19.3
+  - matplotlib=3.8.2
+  - einops=0.6.0
+  - pyyaml
+  - tqdm
+  - pip
+  - pip:
+      - porespy==2.3.0   # only needed for the Fig. 3 statistics

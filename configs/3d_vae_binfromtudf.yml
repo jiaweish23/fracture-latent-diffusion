@@ -1,0 +1,27 @@
+# Binary VAE for the binary-vs-TUDF representation comparison.
+# Identical to 3d_vae_tversky.yml EXCEPT data_path (aligned binary = TUDF>0.5, same
+# 10000 fractures as the TUDF pipeline) and epochs (600, matched to the TUDF VAE
+# 3d_vae_tudf so representation is the ONLY variable).  Train -> runs/3d_vae_binfromtudf/
+#   python train_vae.py --config configs/3d_vae_binfromtudf.yml --ndim 3 --device cuda:1
+ndim: 3
+channels: 1
+data_path: ./data/3D_binary_gt50_10000.npy
+image_size: 32
+dim: 96
+dim_mults: [1, 2]        # 32 -> 16 -> 8 latent
+latent_channels: 1       # latent = 1 x 8 x 8 x 8 = 512 dims
+latent_dim: 256          # unused when flatten=false
+kld_weight: 1.0e-4
+lr: 1.0e-4
+epochs: 600              # matched to TUDF VAE (3d_vae_tudf), not the 1001 of tversky
+batchsize: 32
+seed: 101
+flatten: false
+output_activation: Sigmoid
+Downsample_type: Stride Convolution
+save_every_epoch: 100
+# binary target + overlap loss (same as 3d_vae_tversky)
+loss_type: tversky
+binarize_threshold: 0.2  # data already 0/1; harmless re-binarize
+tversky_alpha: 0.3
+tversky_beta: 0.7

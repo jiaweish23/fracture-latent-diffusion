@@ -1,0 +1,18 @@
+# --- large model checkpoints: distributed via a GitHub Release, not committed ---
+# (GitHub rejects files > 100 MB; the 3D LDM checkpoints are ~1.5 GB each.)
+# Fetch them after cloning with ./download_checkpoints.sh  (see README).
+runs/
+
+# --- datasets: distributed separately (Release / Zenodo), not committed ---
+# Fetch with ./download_data.sh
+data/*.npy
+data/**/*.npy
+
+# --- python / jupyter cruft ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.log
+
+# --- os / editor ---
+.DS_Store

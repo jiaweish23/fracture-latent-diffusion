@@ -1,0 +1,12 @@
+# Unconditional LDM for Case 2 (train AFTER case2_vae.yml)
+channels: 1
+data_path: ./data/frac_d(50_to_51)_l(30_50)_a_(120_150)_n_10000.npy
+vae_config: ./runs/case2_vae/VAE_config.yml
+vae_checkpoint: ./runs/case2_vae/UnetVAE.pt
+lr: 1.0e-5
+epochs: 1001
+batchsize: 32
+seed: 101
+loss: l2
+rescale_z: false
+save_every_epoch: 100

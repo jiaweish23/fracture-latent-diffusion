@@ -1,0 +1,20 @@
+# Hard-data-conditioned LDM for Case 1
+# Reuses the existing case1 VAE checkpoint (no retraining needed)
+channels: 1
+image_size: 128
+data_path: ./data/frac_d(150_to_151)_l(10_20)_a_(0_180)_n_10000.npy
+vae_config: ./runs/case1_vae/VAE_config.yml
+vae_checkpoint: ./runs/case1_vae/UnetVAE.pt
+dim_mults: [1, 2, 4]
+lr: 1.0e-5
+epochs: 1001
+batchsize: 32
+seed: 101
+loss: l2
+save_every_epoch: 100
+# hard data settings
+n_wells: 9
+lambda_cons: 0.1
+cond_hidden_dim: 32
+p_uncond: 0.1
+frac_ratio_dist: random   # purely random well locations, no stratification

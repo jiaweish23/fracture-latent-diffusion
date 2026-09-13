@@ -1,0 +1,60 @@
+# lambda_cons ABLATION, arm 1 of 3:  lambda_cons = 0
+#
+# Question: the 24-realization statistics show the model satisfies hard data by adding
+# VOLUME rather than by placing sheets --
+#     corr(frac_well, fracvol) = +0.561,  corr(fracvol, surface_frac) = -0.923
+#     sparser half (fracvol 27.5%): frac_well 70.9%, surf 0.778
+#     denser  half (fracvol 40.0%): frac_well 86.9%, surf 0.673
+# Is that coupling created by the consistency LOSS (which is minimised by painting
+# fracture at well voxels, and adding volume is the cheapest way to do that), or by the
+# conditioning INPUT (CondEncoder context fed to the UNet)?
+#
+# This arm removes the LOSS and keeps the INPUT: CondEncoder is still built, still fed
+# to the UNet, still trained -- but only through the EDM denoising loss, never through
+# `class_balanced_cons`.  If fracvol drops back toward the real 24% and surface_frac
+# climbs toward 0.88 while well satisfaction survives, the consistency loss is the
+# source of the density inflation and lambda_cons should be lowered or replaced.
+#
+# IDENTICAL to configs/3d_harddata_binfromtudf_w12.yml except `lambda_cons`.
+#   python train_ldm_harddata_edm_3d.py \
+#       --config configs/3d_harddata_binfromtudf_w12_lambda_cons0.yml \
+#       --device cuda:0 --output_dir runs/3d_harddata_binfromtudf_w12_lambda_cons0 \
+#       --keep_snapshots
+ndim: 3
+channels: 1
+image_size: 32
+data_path: ./data/3D_binary_gt50_5000.npy
+binarize_threshold: 0.2
+
+vae_config: ./runs/3d_vae_binfromtudf/VAE_config.yml
+vae_checkpoint: ./runs/3d_vae_binfromtudf/UnetVAE.pt
+
+dim: 128
+dim_mults: [1, 2, 4, 8]
+
+lr: 2.0e-4
+epochs: 500
+batchsize: 32
+seed: 101
+save_every_epoch: 50
+
+n_wells: 2
+n_wells_min: 1
+n_wells_max: 2
+well_margin: 4
+well_beta: 1.0
+lambda_cons: 0.0                        # <-- the only change vs the w12 baseline (0.1)
+loss_cons: bce
+cond_hidden_dim: 32
+p_uncond: 0.1
+
+sigma_data: null
+P_mean: -1.2
+P_std: 1.2
+sigma_min: 0.002
+sigma_max: 80.0
+rho: 7.0
+num_steps: 32
+ema_decay: 0.999
+grad_clip: 1.0
+warmup_steps: 500

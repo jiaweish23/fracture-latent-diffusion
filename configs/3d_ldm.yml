@@ -1,0 +1,13 @@
+ndim: 3
+channels: 1
+data_path: ./data/3D_dfnFracture_5020.npy
+vae_config: ./runs/3d_vae/VAE_config.yml
+vae_checkpoint: ./runs/3d_vae/UnetVAE.pt
+dim_mults: [1, 2, 4, 8]
+lr: 1.0e-5
+epochs: 1001
+batchsize: 32
+seed: 101
+loss: l2
+rescale_z: false
+save_every_epoch: 50

@@ -1,0 +1,32 @@
+# Route B: 2D EDM latent diffusion on the (30-60) fracture dataset ("case0").
+# Pilot to test whether EDM clearly beats the DDPM baseline in 2D.
+# Same frozen VAE + same data as configs/case0_ldm.yml (DDPM) for a fair head-to-head.
+ndim: 2
+channels: 1
+data_path: ./data/fractures_(30_to_60)_(128_128)_10000.npy
+binarize_threshold: null           # 0-255 data -> dataset.py else-branch (>3 ->1, <0.5 ->0)
+vae_config: ./runs/case0_vae/VAE_config.yml
+vae_checkpoint: ./runs/case0_vae/UnetVAE.pt
+
+# denoiser UNet — same architecture as the 2D DDPM baseline for a clean comparison
+dim: 128
+dim_mults: [1, 2, 4]
+
+# optimization
+lr: 2.0e-4                         # EDM tolerates higher lr than the 1e-5 DDPM run
+epochs: 1001
+batchsize: 32
+seed: 101
+save_every_epoch: 50
+
+# EDM hyperparameters (Karras 2022 defaults; sigma_data auto-measured if null)
+sigma_data: null
+P_mean: -1.2
+P_std: 1.2
+sigma_min: 0.002
+sigma_max: 80.0
+rho: 7.0
+num_steps: 32
+ema_decay: 0.999
+grad_clip: 1.0
+warmup_steps: 500
