@@ -72,6 +72,18 @@ def main():
     p.add_argument("--n_pool", type=int, default=32, help="samples generated + reported over")
     p.add_argument("--n_select", type=int, default=6, help="top samples cached for the figure")
     p.add_argument("--gen_batch", type=int, default=8)
+    p.add_argument("--select", choices=["rank", "density", "pick"], default="rank",
+                   help="how to choose the cached subset for the qualitative figure: "
+                        "'rank' = top by fracture-satisfaction then surf (default); "
+                        "'density' = spread evenly over fracture volume among candidates "
+                        "with satisfaction >= --honor_min; "
+                        "'pick' = use exactly the pool indices given in --pick.")
+    p.add_argument("--honor_min", type=float, default=0.0,
+                   help="min fracture-well satisfaction (%%) a sample must reach to be a "
+                        "candidate for --select density (default 0 = no filter).")
+    p.add_argument("--pick", type=int, nargs="+", default=None,
+                   help="pool indices to cache, in the column order given (for --select pick). "
+                        "Indices refer to the printed 'pool#' ids.")
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--ref_idx", type=int, default=None,
                    help="use this reference volume index (default: random pick from --seed). "
@@ -128,6 +140,32 @@ def main():
     # so sort by a lexicographic key without mixing their units into one arbitrary score.
     order = sorted(range(len(cond)), key=lambda k: (sat_f[k], surf[k]), reverse=True)
 
+    # Which samples go INTO THE FIGURE (display only; every reported number still comes from
+    # the full pool below).  Three modes -- see --select.
+    if args.select == "pick":
+        if not args.pick:
+            raise SystemExit("--select pick requires --pick i j k ... (pool indices)")
+        bad = [k for k in args.pick if k < 0 or k >= len(cond)]
+        if bad:
+            raise SystemExit(f"--pick indices out of range 0..{len(cond)-1}: {bad}")
+        keep = list(args.pick)                       # user's exact order = column order
+    elif args.select == "density":
+        cand = [k for k in range(len(cond)) if sat_f[k] >= args.honor_min]
+        if len(cand) < args.n_select:
+            print(f"WARNING: only {len(cand)} samples with satisfaction >= {args.honor_min}%; "
+                  f"lowering the bar to fill {args.n_select} columns.", flush=True)
+            cand = sorted(range(len(cond)), key=lambda k: -sat_f[k])[:max(args.n_select, len(cand))]
+        cand = sorted(cand, key=lambda k: fvol[k])   # by fracture volume, low -> high
+        used, keep = set(), []                       # evenly spread over the volume range
+        for q in np.linspace(0, 1, args.n_select):
+            i = int(round(q * (len(cand) - 1)))
+            while i in used:
+                i = (i + 1) % len(cand)
+            used.add(i); keep.append(cand[i])
+        keep = sorted(keep, key=lambda k: fvol[k])   # ascending-density columns
+    else:  # rank (default, original behaviour)
+        keep = order[:args.n_select]
+
     print("full pool (report these, computed over ALL {} samples, no selection):".format(
         args.n_pool), flush=True)
     print(f"  fracture satisfaction  {sat_f.mean():5.1f} +/- {sat_f.std():4.1f} %", flush=True)
@@ -137,15 +175,20 @@ def main():
     print(f"  reference: fracvol {100*(refv>0.5).mean():.1f}%  surf "
           f"{surface_frac(refv>0.5):.2f}\n", flush=True)
 
-    print(f"ranked pool (fracture-sat, then surf); top {args.n_select} go in the figure:",
-          flush=True)
+    print(f"ranked pool (fracture-sat, then surf); --select {args.select} "
+          f"marks the {args.n_select} in the figure:", flush=True)
     print("  rank  pool#   frac-sat  matrix-sat   fracvol    surf   selected", flush=True)
-    sel = set(order[:args.n_select])
+    sel = set(keep)
     for r, k in enumerate(order):
         print(f"  {r+1:4d}  {k:4d}   {sat_f[k]:6.1f}%   {sat_m[k]:7.1f}%   "
               f"{fvol[k]:6.1f}%   {surf[k]:5.2f}   {'  <--' if k in sel else ''}", flush=True)
 
-    keep = np.array(order[:args.n_select])
+    print(f"\nfigure columns ({args.select}), in order:", flush=True)
+    for r, k in enumerate(keep):
+        print(f"  col{r+1}  pool#{k:<3d} fracvol {fvol[k]:4.1f}%  frac-sat {sat_f[k]:5.1f}%",
+              flush=True)
+
+    keep = np.array(keep)
     np.savez_compressed(args.cache, ref=refv, uncond=uncond[keep], cond=cond[keep],
                         wells=wells, obs_f=obs_f, ref_idx=idx,
                         w_cfg=args.w_cfg, w_dps=args.w_dps,

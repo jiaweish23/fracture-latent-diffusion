@@ -63,8 +63,7 @@ def main():
     cond_polys = [reconstruct_binary(v, **rkw)[0] for v in cond]
 
     fig = plt.figure(figsize=(3.1 * ncol, 3.4 * 4))
-    rlabels = ["voxel", "fitted planes",
-               f"slice: well 1 (h={wells[0][0]})", f"slice: well 2 (h={wells[1][0]})"]
+    rlabels = ["voxel", "fitted planes", "slice: well 1", "slice: well 2"]
 
     panels = [(refv, ref_polys, None)] + [(cond[j], cond_polys[j], j) for j in range(n)]
 
@@ -72,19 +71,21 @@ def main():
         is_ref = j is None
         hit = None if is_ref else vol[obs_f[:, 0], obs_f[:, 1], obs_f[:, 2]] > 0.5
         title0 = "reference (real)" if is_ref else f"realization {j+1}"
-        wsat = "" if is_ref else f"   well {100*hit.mean():.0f}%"
+        wsat = "" if is_ref else f"data honor rate {100*hit.mean():.0f}%\n"
 
         # row 1: voxel
         ax = fig.add_subplot(4, ncol, 0 * ncol + k + 1, projection="3d")
         face = "#9a9a9a" if is_ref else "#2c7fb8"
         oc = [C_OBS] * len(obs_f) if is_ref else np.where(hit, C_HIT, C_MISS)
-        render(ax, vol, f"{title0}{wsat}\nfracvol {100*(vol>0.5).mean():.0f}%  "
-               f"surf {surface_frac(vol>0.5):.2f}", face, args.alpha_vox, wells, obs_f, oc)
+        render(ax, vol, f"{title0}\n{wsat}fracture volume {100*(vol>0.5).mean():.0f}%",
+               face, args.alpha_vox, wells, obs_f, oc)
+        ax.title.set_fontsize(15)
 
         # row 2: planes
         ax = fig.add_subplot(4, ncol, 1 * ncol + k + 1, projection="3d")
         render_planes(ax, polys, f"{len(polys)} planes", face, wells, obs_f, oc,
                       args.alpha_pln)
+        ax.title.set_fontsize(15)
 
         # rows 3-4: one slice per borehole
         for r, (h, w) in enumerate(wells):
@@ -97,7 +98,7 @@ def main():
                 vol[on[:, 0], on[:, 1], on[:, 2]] > 0.5, C_HIT, C_MISS)
             ax.scatter([w] * len(on), on[:, 0], c=c, s=30, zorder=5,
                        edgecolors="k", linewidths=0.5)
-            ax.set_title(f"slice fracvol {100*(vol[:,h,:]>0.5).mean():.0f}%", fontsize=8)
+            ax.set_title(f"fracture volume {100*(vol[:,h,:]>0.5).mean():.0f}%", fontsize=13)
             ax.set_xticks([]); ax.set_yticks([])
 
     # row labels on the leftmost panel of each row.  Axes are created column-major (all 4
@@ -105,20 +106,18 @@ def main():
     for r, lab in enumerate(rlabels):
         ax = fig.axes[r]
         if r < 2:
-            ax.text2D(-0.14, 0.5, lab, transform=ax.transAxes, fontsize=11, rotation=90,
+            ax.text2D(-0.14, 0.5, lab, transform=ax.transAxes, fontsize=16, rotation=90,
                       va="center", ha="center", fontweight="bold")
         else:
-            ax.set_ylabel(lab, fontsize=11, fontweight="bold")
+            ax.set_ylabel(lab, fontsize=16, fontweight="bold")
 
     fig.legend(handles=[Line2D([], [], color=C_WELL, lw=2.4, label="borehole"),
                         Line2D([], [], marker="o", ls="", color=C_OBS,
                                label="fracture observation (reference)"),
                         Line2D([], [], marker="o", ls="", color=C_HIT, label="honoured"),
                         Line2D([], [], marker="o", ls="", color=C_MISS, label="missed")],
-               loc="lower center", ncol=4, fontsize=10, frameon=False)
-    fig.suptitle(f"Hard-data-conditioned realizations, three representations   "
-                 f"(w_cfg={w_cfg:g}, w_dps={w_dps:g})", fontsize=13)
-    fig.tight_layout(rect=[0.02, 0.04, 1, 0.96])
+               loc="lower center", ncol=4, fontsize=15, frameon=False)
+    fig.tight_layout(rect=[0.02, 0.04, 1, 0.99])
     fig.savefig(args.save_path, dpi=140)
     print("Saved:", args.save_path, flush=True)
 
